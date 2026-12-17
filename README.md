@@ -1,6 +1,6 @@
 # Datastar Todo
 
-A todo app in about 260 lines of TypeScript, built to show what [Datastar](https://data-star.dev) gets you. No client state, no API layer, no build step. The server renders HTML and the browser shows it.
+A todo app in about 330 lines of TypeScript, built to show what [Datastar](https://data-star.dev) gets you. No client state, no API layer, no build step. The server renders HTML and the browser shows it.
 
 ```sh
 bun install
@@ -79,11 +79,11 @@ Server-side rendering of plain HTML is fast, morphing is fast, and the bytes are
 
 | File | Lines | What it does |
 |---|---|---|
-| `server.tsx` | 64 | Routes: page, `/subscribe`, three `POST`s |
-| `state.ts` | 48 | State, mutations, the 3-line pub/sub |
+| `server.tsx` | 72 | Routes: page, `/subscribe`, four `POST`s |
+| `state.ts` | 54 | State, mutations, the 3-line pub/sub |
 | `brotli.ts` | 50 | Compression for the page and the stream |
 | `index.tsx` | 27 | The HTML shell |
-| `components/` | 73 | `App`, `NewTodo`, `TodoList`, `Filters` |
+| `components/` | 91 | `App`, `NewTodo`, `TodoList`, `Filters`, `SlowToggle` |
 
 Styling is [Pico CSS](https://picocss.com)'s classless build: one `<link>`, zero class names, so the only attributes you see in the markup are Datastar's.
 
@@ -126,14 +126,21 @@ Every `POST` here answers with a tiny ack and leaves the real update to `/subscr
 ```tsx
 <input
   data-bind:new-todo=""
-  data-indicator:saving
+  data-indicator:saving=""
   data-attr:disabled="$saving"
+  data-preserve-attr="disabled"
   data-on:keydown="evt.key === 'Enter' && $newTodo.trim() && @post('/todos')"
 />
-<small data-show="$saving" aria-busy="true">Saving…</small>
+<small data-show="$saving" data-preserve-attr="style" style="display: none" aria-busy="true">
+  Saving…
+</small>
 ```
 
-(Pico draws a spinner for `aria-busy="true"`, so the "Saving…" needs no CSS.)
+Pico draws a spinner for `aria-busy="true"`, so "Saving…" needs no CSS.
+
+**One gotcha:** `data-attr` and `data-show` work by setting attributes (`disabled`, `style`), and every `/subscribe` patch morphs in the server's HTML, which doesn't have them. Datastar's morph removes any attribute the server didn't send, unless it's listed in `data-preserve-attr`. Without it, a patch landing mid-save would re-enable the input or un-hide "Saving…". The `style="display: none"` just keeps "Saving…" hidden until Datastar loads.
+
+**Try it:** tick **Simulate slowness** in the header, which makes `POST /todos` sleep for 2 seconds before saving. Then add a todo: the input disables and "Saving…" spins for 2 seconds. The flag is in the shared `state`, so it's on for everyone.
 
 So:
 
