@@ -7,6 +7,8 @@ bun install
 bun run dev    # http://localhost:3000
 ```
 
+While it's running, keep the dev tools' Network tab open and watch how many bytes the `/subscribe` request receives per update ([why it's so few](#re-render-everything-isnt-that-wasteful)).
+
 ## The whole idea in one loop
 
 1. The page opens one long-lived connection: `<div id="subscribe" data-init="@get('/subscribe')">`.
@@ -60,6 +62,8 @@ Each `/subscribe` connection gets its own brotli compressor that stays alive for
 | Re-render after adding a todo | ~9.2 KB | 29–43 |
 
 So sending the whole app is about as cheap on the wire as a hand-written diff, and you never have to write the diff. The one-off page load is brotli'd too (1.4 KB → 438 bytes).
+
+**Check it yourself:** open the browser's dev tools, go to the Network tab and reload. Then select the `/subscribe` request and leave it open while you add and tick todos. Its transferred size (not its resource size) grows by only a few dozen bytes per update, even though every update re-sends the whole app. Compare that with the size of the HTML each update would be uncompressed.
 
 ## Performance
 
@@ -161,7 +165,7 @@ State lives in memory, so it resets on restart. Swapping `state.ts` for a databa
 
 ## Things we don't have to worry about
 
-- **Dependency sprawl.** Fewer than 10 packages in `node_modules`, and that's counting the dev-only types. 3 run in production, with zero transitive dependencies between them. There's nothing to audit, no lockfile churn and no Dependabot storms.
+- **Dependency sprawl.** 4 JavaScript packages in total: Datastar in the browser, and 3 on the server with zero transitive dependencies. There's nothing to audit, no lockfile churn and no Dependabot storms.
 - **A build.** No bundler, no transpile step, no source maps, no build cache, no "works in dev, broken in prod". Bun runs the `.tsx` directly, and the browser gets Datastar from one `<script>` tag.
 - **Client state.** No store, no syncing it with the server, no cache invalidation, no optimistic updates to roll back. The server's `state` is the only state.
 - **An API layer.** No JSON endpoints, serializers, schemas or versioning to keep in step with the UI. The server sends the UI.
