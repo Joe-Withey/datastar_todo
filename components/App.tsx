@@ -14,7 +14,7 @@ export default function App({ state }: { state: State }) {
     <div id="subscribe" data-init="@get('/subscribe')">
       <header style="display: flex; justify-content: space-between; align-items: center">
         <h1>Datastar Todo</h1>
-        <SlowToggle slow={state.slow} />
+        <SlowToggle />
       </header>
       <Filters current={state.filter} left={state.todos.filter((t) => !t.done).length} />
       <NewTodo />

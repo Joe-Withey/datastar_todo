@@ -1,8 +1,9 @@
-// Makes adding a todo take 2s, to show off the loading state in NewTodo.
-export default function SlowToggle({ slow }: { slow: boolean }) {
+// Makes this tab's adds take 2s, to show off the loading state in NewTodo.
+// $slow is a client signal, sent with every @post; the server never stores it.
+export default function SlowToggle() {
   return (
     <label>
-      <input type="checkbox" checked={slow} data-on:change="@post('/slow')" />
+      <input type="checkbox" data-bind:slow="" />
       Simulate slowness
     </label>
   );

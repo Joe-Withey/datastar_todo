@@ -2,7 +2,7 @@ import type { Todo } from "./components/TodoList.tsx";
 
 export const filters = ["all", "active", "completed"] as const;
 export type Filter = (typeof filters)[number];
-export type State = { todos: Todo[]; filter: Filter; slow: boolean };
+export type State = { todos: Todo[]; filter: Filter };
 
 export const state: State = {
   todos: [
@@ -10,7 +10,6 @@ export const state: State = {
     { id: 2, text: "Build a todo app", done: false },
   ],
   filter: "all",
-  slow: false,
 };
 
 let nextId = state.todos.length + 1;
@@ -33,11 +32,6 @@ export const isFilter = (f: unknown): f is Filter => filters.includes(f as Filte
 export function setFilter(filter: Filter) {
   if (state.filter === filter) return;
   state.filter = filter;
-  notify();
-}
-
-export function toggleSlow() {
-  state.slow = !state.slow;
   notify();
 }
 
