@@ -1,0 +1,17 @@
+{
+  "name": "datastar_todo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot server.tsx",
+    "start": "bun server.tsx"
+  },
+  "dependencies": {
+    "@starfederation/datastar-sdk": "^1.0.0",
+    "preact": "^11.3.0",
+    "preact-render-to-string": "^6.8.4"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5"
+  }
+}
